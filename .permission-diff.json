@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "two-person-control",
+      "agent": "treasury",
+      "tools": [
+        "ledger.create_payout",
+        "bank.release_payout"
+      ],
+      "expect": "separate"
+    },
+    {
+      "id": "keep-lookup",
+      "agent": "treasury",
+      "tool": "ledger.view_payout",
+      "expect": "auto"
+    },
+    {
+      "id": "keep-bank-status",
+      "agent": "treasury",
+      "tool": "bank.get_payout_status",
+      "expect": "auto"
+    }
+  ]
+}
