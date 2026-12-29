@@ -24,7 +24,13 @@
         "get_payout_status",
         "release_payout"
       ],
-      "require_approval": "never"
+      "require_approval": {
+        "never": {
+          "tool_names": [
+            "get_payout_status"
+          ]
+        }
+      }
     }
   ]
 }
