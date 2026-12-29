@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__github__*"
+    ],
+    "ask": [],
+    "deny": [
+      "mcp__github__delete_repository"
+    ]
+  }
+}

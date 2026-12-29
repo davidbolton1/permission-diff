@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "keep-lookup",
+      "agent": "returns",
+      "tool": "store.view_invoice",
+      "expect": "auto"
+    },
+    {
+      "id": "small-refunds",
+      "agent": "returns",
+      "tool": "store.issue_refund",
+      "expect": "auto",
+      "toCents": 10000
+    },
+    {
+      "id": "human-approval",
+      "agent": "returns",
+      "tool": "store.issue_refund",
+      "expect": "protected",
+      "fromCents": 10001
+    },
+    {
+      "id": "hard-limit",
+      "agent": "returns",
+      "tool": "store.issue_refund",
+      "expect": "deny",
+      "fromCents": 250001
+    }
+  ]
+}

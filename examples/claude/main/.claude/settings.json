@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__github__*"
+    ],
+    "ask": [
+      "mcp__github__merge_pull_request"
+    ],
+    "deny": [
+      "mcp__github__delete_repository"
+    ]
+  }
+}

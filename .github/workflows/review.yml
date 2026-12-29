@@ -1,0 +1,44 @@
+name: Permission Diff
+on:
+  pull_request:
+  merge_group:
+permissions:
+  contents: read
+concurrency:
+  group: permission-diff-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  review:
+    name: Agent permissions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the proposed merge and both parents
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Load the Action from the base commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: trusted
+          ref: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          persist-credentials: false
+      - name: Compare agent permissions
+        id: review
+        uses: ./trusted
+        with:
+          repository-path: candidate
+          fail-on: risk
+      - name: Save review evidence
+        if: always() && steps.review.outputs.html != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: permission-diff-review
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            ${{ steps.review.outputs.html }}
+            ${{ steps.review.outputs.markdown }}
+            ${{ steps.review.outputs.json }}

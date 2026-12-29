@@ -1,0 +1,2588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Permission Diff · Review</title>
+<style>
+:root {
+  --paper: #f8f9fb;
+  --ink: #171922;
+  --muted: #636b7c;
+  --line: #e0e3eb;
+  --brand: #583ce4;
+  --mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  --sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font: 15px/1.45 var(--sans);
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+select {
+  touch-action: manipulation;
+}
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 550;
+}
+button:disabled {
+  cursor: default;
+}
+button:not(:disabled):active {
+  transform: scale(0.984);
+}
+button,
+a {
+  transition:
+    background 0.18s,
+    color 0.18s,
+    transform 0.18s,
+    box-shadow 0.18s,
+    border-color 0.18s;
+}
+button:focus-visible,
+select:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #9a8aff;
+  outline-offset: 3px;
+}
+svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  vertical-align: middle;
+}
+code,
+pre,
+.mono {
+  font-family: var(--mono);
+  letter-spacing: -0.02em;
+}
+code {
+  font-size: 0.92em;
+}
+a {
+  color: var(--brand);
+}
+[hidden] {
+  display: none !important;
+}
+main,
+.bar {
+  margin: auto;
+  width: min(1110px, calc(100% - 88px));
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+.bar,
+.row,
+.split,
+.logo,
+.btn,
+.mini,
+.tag,
+.sides,
+.life,
+.segment {
+  display: flex;
+  align-items: center;
+}
+.bar,
+.split {
+  justify-content: space-between;
+}
+.bar {
+  height: 72px;
+}
+.logo {
+  font-size: 21px;
+  letter-spacing: -1px;
+  font-weight: 720;
+  gap: 10px;
+}
+.logo svg {
+  height: 32px;
+  width: 32px;
+}
+.row {
+  gap: 12px;
+  min-width: 0;
+}
+.btn {
+  border: 1px solid #d9dde7;
+  border-radius: 9px;
+  background: white;
+  padding: 9px 14px;
+  box-shadow: 0 1px 2px #17192208;
+  font-size: 14px;
+}
+.btn:not(:disabled):hover {
+  background: #f4f3fd;
+  border-color: #cac6ec;
+}
+.btn.black {
+  background: #20212c;
+  border-color: #20212c;
+  color: white;
+}
+.btn.black:hover {
+  background: #3d4050;
+}
+.btn.primary {
+  color: white;
+  background: var(--brand);
+  border-color: var(--brand);
+}
+.btn.primary:hover {
+  background: #4327d6;
+}
+.mini {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 6px;
+}
+.mini svg {
+  height: 15px;
+  width: 15px;
+}
+.top .mini {
+  margin-right: 10px;
+}
+.quiet:hover {
+  color: var(--brand);
+}
+nav {
+  display: flex;
+  gap: 28px;
+  padding: 26px 0 0;
+  border-bottom: 1px solid var(--line);
+  overflow: auto;
+  scrollbar-width: none;
+}
+nav button {
+  font-size: 14px;
+  color: var(--muted);
+  position: relative;
+  padding: 0 0 15px;
+  white-space: nowrap;
+  gap: 8px;
+}
+nav button[aria-current='true'],
+nav button:hover {
+  color: var(--brand);
+}
+nav button[aria-current='true']:after {
+  content: '';
+  position: absolute;
+  height: 2px;
+  width: 100%;
+  bottom: 0;
+  background: var(--brand);
+}
+nav button svg {
+  width: 17px;
+}
+.scenario {
+  display: none;
+}
+.intro {
+  margin: 34px 0 26px;
+}
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.eyebrow {
+  font: 600 11px/1.2 var(--mono);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.eyebrow svg {
+  width: 15px;
+  height: 15px;
+}
+.flag {
+  font-size: 13px;
+  font-weight: 620;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.flag.block {
+  color: #b5263b;
+}
+.flag.review {
+  color: #8b5d00;
+}
+.flag.pass {
+  color: #077654;
+}
+.flag.empty {
+  color: #666d7f;
+}
+.flag svg {
+  width: 16px;
+  height: 16px;
+}
+.meta {
+  gap: 13px;
+  flex-wrap: wrap;
+}
+.thin {
+  height: 13px;
+  width: 1px;
+  background: #d4d6e2;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  text-wrap: balance;
+  margin: 10px 0 6px;
+  font-size: clamp(32px, 4.1vw, 49px);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  font-weight: 675;
+  overflow-wrap: anywhere;
+}
+p {
+  color: #596174;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.headingCopy {
+  max-width: 890px;
+  text-wrap: pretty;
+}
+section.review {
+  position: relative;
+  overflow: hidden;
+  background: #151624;
+  color: #f6f6ff;
+  border-radius: 18px;
+  box-shadow:
+    0 10px 24px -16px #19144177,
+    0 1px 1px #1b163d40;
+}
+section.review:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 55%, #795cf32e, transparent 52%),
+    radial-gradient(#b4aaff20 0.9px, transparent 1px) 0 0/17px 17px;
+  opacity: 0.85;
+}
+section.review > * {
+  position: relative;
+}
+.reviewer {
+  padding: 20px 26px 0;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.reviewer .eyebrow {
+  color: #b3b5ca;
+}
+.segment {
+  border-radius: 10px;
+  background: #0d0e18;
+  border: 1px solid #ffffff19;
+  padding: 4px;
+  gap: 3px;
+}
+.segment button {
+  border-radius: 7px;
+  padding: 7px 13px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #b0b3c5;
+}
+.segment button[aria-pressed='true'] {
+  background: #37384d;
+  color: white;
+  box-shadow: 0 1px 4px #0003;
+}
+.segment button:hover {
+  color: #fff;
+}
+.segment .fixed[aria-pressed='true'] {
+  background: #185143;
+  color: #c4ffeb;
+}
+.chip {
+  font: 12px var(--mono);
+  padding: 6px 10px;
+  border: 1px solid #ffffff24;
+  border-radius: 6px;
+  color: #dbddf2;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.flow {
+  display: grid;
+  grid-template-columns: 32% 36% 32%;
+  align-items: center;
+  padding: 26px 5.4% 31px;
+}
+.parents {
+  display: grid;
+  gap: 20px;
+}
+.node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 18px;
+  min-width: 0;
+  border-radius: 12px;
+  border: 1px solid #41435a;
+  background: linear-gradient(110deg, #27283c, #212234);
+  text-align: left;
+  box-shadow: 0 5px 13px #0001;
+  min-height: 105px;
+  z-index: 2;
+  overflow-wrap: anywhere;
+}
+.node:not(:disabled):hover {
+  background: #303146;
+  border-color: #837cb9;
+  box-shadow: 0 2px 15px #0003;
+}
+.node .split {
+  gap: 5px;
+}
+.nodeName {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.nodeName svg {
+  color: #b1abc8;
+  width: 16px;
+  height: 16px;
+}
+.node code {
+  font-size: 14px;
+  color: #f4f4ff;
+  line-height: 1.4;
+}
+.node small {
+  font-size: 13px;
+  color: #b8b9cd;
+  font-weight: 430;
+  line-height: 1.4;
+}
+.node .note {
+  color: #bfc1d6;
+  font-size: 12px;
+  font-weight: 480;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.note svg {
+  width: 14px;
+  height: 14px;
+}
+.tag {
+  white-space: nowrap;
+  border-radius: 6px;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 590;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.tag svg {
+  height: 14px;
+  width: 14px;
+}
+.deny {
+  color: #aaafc6;
+}
+.ask {
+  color: #fad286;
+}
+.auto {
+  color: #ff968c;
+}
+.ok {
+  color: #6de9b8;
+}
+.default {
+  color: #dac6ff;
+}
+.output {
+  border-color: #92555e;
+  background: linear-gradient(115deg, #372632, #312333);
+  padding: 20px;
+  gap: 13px;
+  box-shadow: 0 0 42px #ff766610;
+}
+.output .nodeName {
+  color: #e4c6cd;
+}
+.output .nodeName svg {
+  color: currentColor;
+}
+.output .main {
+  font-weight: 610;
+  letter-spacing: -0.035em;
+  font-size: 25px;
+  line-height: 1.15;
+}
+.output small {
+  color: #d9bcc4;
+}
+.output .tag {
+  font-size: 13px;
+}
+.output .tag svg {
+  width: 16px;
+  height: 16px;
+}
+.output.good {
+  background: linear-gradient(105deg, #193933, #1a3134);
+  border-color: #357c68;
+  box-shadow: 0 0 40px #32ef9911;
+}
+.output.good small,
+.output.good .nodeName {
+  color: #b0d8cc;
+}
+.output.neutral {
+  background: #24253c;
+  border-color: #605e87;
+}
+.output.neutral small,
+.output.neutral .nodeName {
+  color: #c5c4e0;
+}
+.wires {
+  position: relative;
+  height: 100%;
+  min-height: 170px;
+  display: grid;
+  place-items: center;
+  --end: #ff8f80;
+}
+.wires.good {
+  --end: #5fe4b0;
+}
+.wires.neutral {
+  --end: #a99bfc;
+}
+.wires .lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lines path {
+  fill: none;
+  stroke-width: 1.7;
+  stroke: #9989ee;
+  vector-effect: non-scaling-stroke;
+}
+.lines .glide {
+  stroke: #e7deff;
+  stroke-dasharray: 4 95;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  animation: flow 3s linear infinite;
+}
+.lines .end {
+  stroke: var(--end);
+}
+.lines circle {
+  fill: #b3a4ff;
+}
+.lines .endpoint {
+  fill: var(--end);
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -99;
+  }
+}
+.join {
+  z-index: 1;
+  position: relative;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 19px;
+  background: linear-gradient(150deg, #9170fa, #5935de);
+  border: 1px solid #b7a0ff;
+  box-shadow:
+    0 0 0 7px #9783ff20,
+    0 0 0 15px #a18bff0d,
+    0 0 40px #835fff80;
+}
+.join svg {
+  width: 31px;
+  height: 31px;
+}
+.join span {
+  position: absolute;
+  white-space: nowrap;
+  top: calc(100% + 19px);
+  color: #c8beff;
+  font: 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.v {
+  display: none;
+}
+.footbar {
+  gap: 14px;
+  padding: 16px 26px;
+  background: #ffffff07;
+  border-top: 1px solid #ffffff17;
+}
+.footbar .mini {
+  color: #cdcede;
+  overflow-wrap: anywhere;
+}
+.footbar .mini svg {
+  color: #b2a2ff;
+}
+.flat {
+  font-size: 13px;
+  color: #d7d0ff;
+  flex-shrink: 0;
+}
+.flat:hover {
+  color: white;
+}
+.flat svg {
+  width: 15px;
+  height: 15px;
+}
+.amount {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0 5% 24px;
+  flex-wrap: wrap;
+}
+.amount label {
+  font-size: 14px;
+  color: #cccde4;
+}
+.money {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #595d76;
+  background: #11121f;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font: 14px var(--mono);
+}
+.money input {
+  padding: 0;
+  border: none;
+  background: transparent;
+  width: 90px;
+  color: white;
+  font: inherit;
+}
+.amount button {
+  font: 13px var(--mono);
+  color: #ddd7ff;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #ffffff0d;
+}
+.amount button:hover {
+  background: #ffffff20;
+}
+.amount output {
+  font-size: 13px;
+  color: #d7d0ff;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 18px;
+  margin-top: 20px;
+}
+.box {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  min-width: 0;
+  padding: 22px 23px;
+  box-shadow: 0 1px 2px #1b193008;
+}
+.box h2,
+.box h3 {
+  font-size: 18px;
+  font-weight: 630;
+  letter-spacing: -0.035em;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.box h2 svg {
+  color: var(--muted);
+}
+.box p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.box .subtitle {
+  margin: 10px 0 14px;
+}
+.box > .split {
+  gap: 8px;
+}
+.box .mini {
+  font-size: 12px;
+}
+.check {
+  padding: 15px 0;
+  border-top: 1px solid #e9ebf1;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.check small {
+  display: block;
+  font-weight: 410;
+  color: var(--muted);
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.check:last-child {
+  padding-bottom: 0;
+}
+.check:hover .ckname {
+  color: var(--brand);
+}
+.ckname {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ckname > code {
+  font-weight: 500;
+  font-size: 14px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  border-radius: 6px;
+  padding: 4px 7px;
+  white-space: nowrap;
+  font-weight: 580;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.pill svg {
+  width: 14px;
+  height: 14px;
+}
+.red {
+  color: #b12b42;
+  background: #fff0f0;
+}
+.green {
+  background: #e6f7ef;
+  color: #09724d;
+}
+.purple {
+  background: #efedff;
+  color: #5838d8;
+}
+.gray {
+  background: #eff1f7;
+  color: #535b73;
+}
+.boxHead {
+  margin-bottom: 16px;
+}
+.diff {
+  font: 13px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+  margin: 14px 0;
+}
+.diff div {
+  padding: 5px 11px;
+}
+.diff .file {
+  background: #f6f7fb;
+  color: #555e74;
+  font-size: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 7px 11px;
+}
+.diff .minus {
+  background: #fff1f0;
+  color: #922e40;
+}
+.diff .plus {
+  background: #e8faf2;
+  color: #086747;
+}
+.box .btn {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.textlink {
+  font-size: 13px;
+  color: var(--brand);
+  padding: 5px;
+}
+.textlink:hover {
+  color: #291877;
+}
+.textlink svg,
+.box button svg {
+  height: 15px;
+  width: 15px;
+}
+.more {
+  margin: 18px 0;
+}
+.more .split {
+  flex-wrap: wrap;
+}
+.record {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) 28% 21px 28%;
+  gap: 6px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font-size: 13px;
+  justify-content: stretch;
+}
+.record > span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.record:hover {
+  color: var(--brand);
+}
+.record.active > span:first-child {
+  color: var(--brand);
+}
+.record .mini {
+  margin-top: 4px;
+}
+.record > svg {
+  color: #9096a5;
+}
+.notes {
+  margin: 12px 0 2px;
+}
+.notes p {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 0;
+}
+.notes svg {
+  color: #7151e3;
+}
+.notes button {
+  display: block;
+  text-align: left;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}
+footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 6px 2px 40px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.62;
+  max-width: 930px;
+}
+footer svg {
+  margin-top: 2px;
+}
+dialog {
+  width: min(630px, 94vw);
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  box-shadow: 0 10px 70px #0003;
+  color: var(--ink);
+  max-height: 90dvh;
+}
+dialog::backdrop {
+  background: #0f102580;
+  backdrop-filter: blur(3px);
+}
+.dialogTop {
+  padding: 18px 22px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.dialogTop h2 {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+}
+.x {
+  width: 34px;
+  height: 34px;
+  background: var(--paper);
+  border-radius: 8px;
+}
+.dialogBody {
+  padding: 20px 22px;
+  overflow-wrap: anywhere;
+}
+.dialogBody p,
+.dialogBody h3 {
+  margin: 0 0 12px;
+}
+.dialogBody p {
+  font-size: 14px;
+}
+.dialogBody h3 {
+  font-size: 16px;
+}
+.dialogBody pre {
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #191b2d;
+  border-radius: 10px;
+  padding: 16px 0;
+  color: #e8e8ff;
+  line-height: 1.65;
+}
+.dialogBody pre span {
+  display: block;
+  padding: 1px 16px;
+}
+.dialogBody pre b {
+  color: #a5a9cc;
+  user-select: none;
+  font-weight: 400;
+  margin-right: 14px;
+}
+.dialogBody pre .marked {
+  background: #4b4291;
+  color: #fff;
+}
+.dialogBody pre.solo {
+  padding: 16px;
+}
+.dialogBody .entry {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 13px 15px;
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+.dialogBody .entry:hover {
+  background: #f1f0ff;
+}
+.inside {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.inside .mini {
+  margin-top: 8px;
+}
+.noFlow {
+  padding: 32px 26px;
+  max-width: 780px;
+}
+.noFlow p {
+  color: #c9c9de;
+  margin-top: 12px;
+}
+.noFlow .flat {
+  margin-top: 18px;
+}
+.noFlow h2 {
+  letter-spacing: -0.04em;
+}
+.fallback {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 900px;
+  padding: 28px;
+  margin: auto;
+}
+.hideSmall {
+  display: inline;
+}
+.announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 940px) {
+  main,
+  .bar {
+    width: calc(100% - 48px);
+  }
+  .flow {
+    grid-template-columns: 35% 30% 35%;
+    padding: 24px 3% 30px;
+  }
+  .node {
+    padding: 13px;
+    gap: 10px;
+  }
+  .output .main {
+    font-size: 22px;
+  }
+  nav {
+    gap: 22px;
+  }
+  .reviewer,
+  .footbar {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .box {
+    padding: 18px;
+  }
+  .top .mini {
+    margin-right: 0;
+  }
+  .grid .split {
+    flex-wrap: wrap;
+  }
+  .nodeName {
+    font-size: 13px;
+  }
+  .node .tag {
+    font-size: 11px;
+  }
+}
+@media (max-width: 760px) {
+  main,
+  .bar {
+    width: calc(100% - 32px);
+  }
+  .bar {
+    height: 60px;
+  }
+  .logo {
+    font-size: 19px;
+    gap: 7px;
+  }
+  .logo svg {
+    width: 27px;
+    height: 27px;
+  }
+  .top {
+    gap: 10px;
+  }
+  .top .mini {
+    display: none;
+  }
+  .hideSmall {
+    display: none;
+  }
+  .btn {
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+  .quiet {
+    width: 34px;
+    height: 34px;
+  }
+  nav {
+    display: none;
+  }
+  .scenario {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding: 9px 0;
+    gap: 8px;
+  }
+  .scenario select {
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    max-width: 65%;
+    background: transparent;
+    padding: 6px 0;
+    color: var(--brand);
+    text-align: right;
+  }
+  .intro {
+    margin: 22px 0 18px;
+  }
+  h1 {
+    font-size: clamp(29px, 7.6vw, 38px);
+    line-height: 1.07;
+    margin: 10px 0;
+  }
+  .intro p {
+    font-size: 14px;
+    line-height: 1.48;
+  }
+  section.review {
+    border-radius: 15px;
+  }
+  .reviewer {
+    padding: 14px 14px 0;
+    gap: 8px;
+  }
+  .reviewer .eyebrow {
+    font-size: 10px;
+  }
+  .segment button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .reviewer .chip {
+    display: none;
+  }
+  .flow {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 96px auto;
+    padding: 18px 14px;
+  }
+  .parents {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .node {
+    min-height: 99px;
+    padding: 12px;
+    gap: 7px;
+    justify-content: start;
+  }
+  .node .split {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .nodeName {
+    font-size: 13px;
+  }
+  .node code {
+    font-size: 12px;
+  }
+  .node small {
+    font-size: 12px;
+  }
+  .node .tag {
+    font-size: 11px;
+  }
+  .node .note {
+    font-size: 11px;
+  }
+  .parents .node .split {
+    flex-direction: column;
+  }
+  .nodeName svg {
+    width: 14px;
+  }
+  .wires {
+    min-height: 0;
+  }
+  .v {
+    display: initial;
+  }
+  .h,
+  .join span {
+    display: none;
+  }
+  .join {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    box-shadow:
+      0 0 0 5px #9783ff20,
+      0 0 22px #835fff80;
+  }
+  .join svg {
+    width: 24px;
+    height: 24px;
+  }
+  .output {
+    min-height: 0;
+    gap: 8px;
+    padding: 14px 16px;
+  }
+  .output .main {
+    font-size: 22px;
+  }
+  .footbar {
+    padding: 12px 15px;
+    align-items: start;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .footbar .mini,
+  .flat {
+    font-size: 12px;
+  }
+  .amount {
+    margin: 0 14px 14px;
+    gap: 7px;
+  }
+  .amount input {
+    font-size: 16px;
+    width: 80px;
+  }
+  .amount button {
+    font-size: 12px;
+  }
+  .amount label {
+    display: none;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .box {
+    padding: 17px;
+  }
+  .box h2 {
+    font-size: 17px;
+  }
+  .box .btn {
+    min-height: 38px;
+  }
+  .more {
+    margin: 14px 0;
+  }
+  .meta {
+    gap: 10px;
+  }
+  .meta .eyebrow {
+    font-size: 10px;
+  }
+  .record {
+    grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
+    gap: 4px;
+  }
+  .record > :first-child {
+    grid-column: 1/4;
+  }
+  .record .mini {
+    display: inline-block;
+    margin: 0 0 0 6px;
+  }
+  .record .pill {
+    white-space: normal;
+  }
+  .record > svg {
+    width: 15px;
+  }
+  .dialogBody,
+  .dialogTop {
+    padding: 16px;
+  }
+  .dialogBody pre {
+    font-size: 12px;
+  }
+  .dialogBody pre span {
+    padding: 1px 10px;
+  }
+  .dialogBody pre b {
+    margin-right: 8px;
+  }
+  .two .parents {
+    grid-template-columns: 1fr;
+  }
+  .two .parents .node .split {
+    flex-direction: row;
+  }
+  .two .wires {
+    height: 80px;
+  }
+  .two.flow {
+    grid-template-rows: auto 80px auto;
+  }
+  .two .node {
+    min-height: 0;
+  }
+  .intro .mini {
+    font-size: 12px;
+  }
+  .grid.withRepair .patch {
+    order: -1;
+  }
+}
+@media (max-width: 370px) {
+  .reviewer .eyebrow svg {
+    display: none;
+  }
+  .reviewer .eyebrow {
+    font-size: 9px;
+  }
+  .node {
+    padding: 10px;
+  }
+  .reviewer {
+    padding: 12px 10px 0;
+  }
+  .meta .thin:last-of-type,
+  .meta .mini {
+    display: none;
+  }
+  .flow {
+    padding: 14px 10px;
+  }
+  .btn {
+    padding: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  nav,
+  .top,
+  .segment,
+  .scenario,
+  .flat,
+  .btn,
+  .textlink {
+    display: none !important;
+  }
+  section.review {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .box {
+    break-inside: avoid;
+  }
+  .bar,
+  main {
+    width: 100%;
+  }
+  body {
+    background: white;
+  }
+  section.review:before {
+    display: none;
+  }
+}
+/* Tool combinations and local file comparison */
+.matrix {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  padding: 24px 26px;
+  align-items: stretch;
+}
+.matrix .om {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: center;
+}
+.matrix .om:first-child {
+  color: #c1c4dc;
+  font-size: 13px;
+  font-weight: 500;
+}
+.matrix .om:first-child span:not(:first-child) {
+  text-align: center;
+}
+.matrix .om code {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.matrix button {
+  font-size: 13px;
+  padding: 13px 9px;
+  border: 1px solid #474863;
+  border-radius: 9px;
+  background: #24253a;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.matrix button:hover {
+  background: #373851;
+}
+.matrix button:last-child {
+  background: #392533;
+  border-color: #93505e;
+  color: #ffad9e;
+}
+.matrix button.verified:last-child {
+  color: #72edbb;
+  background: #1b3934;
+  border-color: #357961;
+}
+.matrix button svg {
+  height: 15px;
+  width: 15px;
+}
+.matrix .toolName {
+  color: #eeeef7;
+  display: block;
+}
+.matrix .om.twocol {
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+}
+.matrix .om .mini {
+  color: #9b9bb4;
+}
+.compareButton {
+  gap: 4px;
+}
+.compareButton svg {
+  margin-right: 2px;
+}
+#modal.editing {
+  width: min(850px, 94vw);
+}
+#editor .formats,
+.inputPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+#editor label {
+  font-size: 13px;
+  font-weight: 600;
+}
+#editor input[type='text'],
+#editor select,
+#editor textarea {
+  background: #fafbfe;
+  color: #1b1f30;
+  padding: 11px;
+  border-radius: 9px;
+  display: block;
+  width: 100%;
+  font-weight: 430;
+  border: 1px solid #d5d8e6;
+  margin-top: 6px;
+  font-size: 14px;
+  min-height: 42px;
+}
+#editor textarea {
+  height: 210px;
+  font: 13px/1.6 var(--mono);
+  resize: vertical;
+  white-space: pre;
+  tab-size: 2;
+  background: #181a2a;
+  color: #f6f5ff;
+}
+#editor .quick {
+  margin: 14px 0;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#editor details {
+  margin: 15px 0 10px;
+  border-radius: 10px;
+  background: #f3f4f9;
+  padding: 12px;
+}
+#editor details textarea {
+  height: 144px;
+}
+#editor summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+#editor details p {
+  margin: 7px 0 12px;
+  font-size: 13px;
+}
+#editor summary span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  margin-left: 8px;
+}
+#editor .loadFile {
+  color: #5137d5;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 3px;
+}
+.loadFile svg {
+  width: 15px;
+  height: 15px;
+}
+.loadFile input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  overflow: hidden;
+  cursor: pointer;
+}
+.loadFile:focus-within {
+  outline: 2px solid #5137d5;
+}
+#editor .privacy,
+#filename {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+}
+#problem {
+  font-size: 14px;
+  color: #a61537;
+  background: #fff1f0;
+  border-radius: 8px;
+  padding: 10px;
+}
+#problem:empty {
+  display: none;
+}
+@media (max-width: 980px) {
+  nav {
+    gap: 19px;
+  }
+  .top .mini {
+    display: none;
+  }
+  nav button {
+    font-size: 13px;
+  }
+}
+@media (min-width: 761px) and (max-width: 920px) {
+  nav {
+    gap: 14px;
+  }
+  nav button svg {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #editor .formats,
+  .inputPair {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  #editor textarea {
+    height: 132px;
+    font-size: 16px;
+  }
+  #editor input[type='text'],
+  #editor select {
+    font-size: 16px;
+  }
+  #editor .quick {
+    margin: 10px 0;
+  }
+  .matrix {
+    padding: 18px 14px 22px;
+    gap: 14px;
+  }
+  .matrix .om {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .matrix .om.twocol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .matrix .om:first-child span:first-child {
+    display: none;
+  }
+  .matrix .om code {
+    grid-column: 1/-1;
+    font-size: 13px;
+  }
+  .matrix button {
+    font-size: 12px;
+    flex-direction: column;
+    padding: 10px 3px;
+  }
+  .matrix button svg {
+    height: 16px;
+    width: 16px;
+  }
+  .top {
+    gap: 5px;
+  }
+  .top .compareButton {
+    gap: 0;
+  }
+  .top .compareButton svg {
+    display: none;
+  }
+  .meta {
+    row-gap: 5px;
+  }
+}
+@media (max-width: 419px) {
+  .bar {
+    width: calc(100% - 24px);
+  }
+  .logo {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .logo svg {
+    width: 25px;
+  }
+  .top .btn {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .top .btn svg {
+    width: 14px;
+  }
+  .top .quiet {
+    width: 27px;
+  }
+}
+@media (max-width: 365px) {
+  .top .btn svg {
+    display: none;
+  }
+  .bar .top {
+    gap: 2px;
+  }
+  .bar .logo {
+    font-size: 16px;
+  }
+  .top .btn {
+    padding: 7px 6px;
+  }
+}
+</style>
+</head>
+<body>
+<noscript><pre class="fallback">%%FALLBACK%%</pre></noscript>
+<header><div class="bar"><div class="logo"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#593de7"/><path d="M10 10v16m16-16c0 10-16 6-16 16" stroke="white" stroke-width="2.5" stroke-linecap="round"/><g fill="#593de7" stroke="white" stroke-width="2.2"><circle cx="10" cy="10" r="3"/><circle cx="26" cy="10" r="3"/><circle cx="10" cy="26" r="3"/></g></svg>Permission Diff</div><div class="row top" id="tools"></div></div></header>
+<main>
+<nav id="nav" aria-label="Examples" hidden></nav>
+<div class="scenario" id="mobile" hidden><label for="cases" class="mini">Example review</label><select id="cases"></select></div>
+<section class="intro" id="intro"></section>
+<section class="review" id="review" aria-label="Permission path"></section>
+<div id="details"></div>
+<footer id="limits"></footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"><div class="split dialogTop"><h2 id="dialogTitle"></h2><button type="button" class="x" id="close" aria-label="Close dialog"></button></div><div id="dialogBody" class="dialogBody"></div></dialog>
+<div class="announcer" id="announce" aria-live="polite"></div>
+<script id="data" type="application/json">%%DATA%%</script>
+<script>
+'use strict'
+const data = JSON.parse(document.getElementById('data').textContent)
+const $ = (id) => document.getElementById(id)
+const esc = (v) =>
+  String(v ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+const paths = {
+  branch:
+    'M6 3v11m12-5c0 6-12 2-12 9 M6 22a3 3 0 1 0 0-6 3 3 0 1 0 0 6 M18 9a3 3 0 1 0 0-6 3 3 0 1 0 0 6',
+  merge: 'M6 3v9c0 4 6 1 6 7M18 3v9c0 4-6 1-6 7 M3 5l3-3 3 3m6 0 3-3 3 3M9 18l3 4 3-4',
+  fork: 'M6 8v2c0 5 6 0 6 6m6-8v2c0 5-6 0-6 6 M6 8a2.6 2.6 0 1 1 0-5.2A2.6 2.6 0 1 1 6 8m12 0a2.6 2.6 0 1 1 0-5.2A2.6 2.6 0 1 1 18 8m-6 13.2a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 1 1 0 5.2',
+  pull: 'M5 9v6M5 9a3 3 0 1 1 0-6 3 3 0 1 1 0 6M5 21a3 3 0 1 1 0-6 3 3 0 1 1 0 6M19 21a3 3 0 1 1 0-6 3 3 0 1 1 0 6M19 15v-5q0-4-4-4h-3m3-3-3 3 3 3',
+  check: 'M4 12l5 5L20 6',
+  pass: 'M4 12l5 5L20 6',
+  x: 'M6 6l12 12M6 18 18 6',
+  block: 'M8 2h8l6 6v8l-6 6H8l-6-6V8zM12 7v6m0 4v.2',
+  deny: 'M6 10h12a2 2 0 0 1 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2M8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+  auto: 'M13 2 4 14h7l-1 8 10-13h-8z',
+  ask: 'M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8.5 12l2.4 2.4 4.6-5',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10v.2',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
+  book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  refunds: 'M3 12a9 9 0 1 0 3-6.7L3 8m0-6v6h6m3-1v10m3-8h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9',
+  threshold: 'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h3m4 0h11M7 4h4v4H7zM13 10h4v4h-4zM6 16h4v4H6z',
+  responses: 'M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M3 6l9 7 9-7',
+  claude: 'M8 5 2 12l6 7m8-14 6 7-6 7M14 3l-4 18',
+  servers: 'M3 3h18v7H3zM3 14h18v7H3zM6 6.5h1M6 17.5h1',
+  copy: 'M9 9h12v12H9zM5 15H3V3h12v2',
+  arrow: 'M3 12h18m-7-7 7 7-7 7',
+  list: 'M10 5h11M10 12h11m-11 7h11M2 5l2 2 3-4M2 12l2 2 3-4m-5 9 2 2 3-4',
+  patch: 'M4 4h16v16H4zM7 9h4M7 15h4M9 13v4M15 9h2m-2 6h2',
+  file: 'M6 2h8l5 5v15H5V2zM14 2v6h5M8 12h8m-8 4h6',
+  main: 'M2 12h6m8 0h6m-6 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  eye: 'M2 12Q12-3 22 12 12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+}
+const icon = (name) =>
+  '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+  (paths[name] || paths.info) +
+  '"/></svg>'
+const btn = (op, label, style = 'btn', symbol = '') =>
+  '<button type="button" data-op="' +
+  esc(op) +
+  '" class="' +
+  style +
+  '">' +
+  (symbol ? icon(symbol) : '') +
+  label +
+  '</button>'
+const states = {
+  auto: 'Automatic',
+  ask: 'Needs approval',
+  deny: 'Blocked',
+  default: 'Client default',
+  unknown: 'Unknown agent',
+}
+const verdicts = {
+  block: 'Block merge',
+  pass: 'Checks passed',
+  review: 'Review needed',
+  empty: 'No coverage',
+}
+const expects = {
+  separate: 'Keep at least one step under review or blocked',
+  auto: 'Run automatically',
+  deny: 'Stay blocked',
+  ask: 'Require approval',
+  protected: 'Block or require approval',
+  available: 'Keep available',
+}
+paths.payouts = paths.ask
+const caseTitles = {
+  payouts: [
+    'One agent can create and release payouts.',
+    'Main allows creation. The PR branch allows release. Only the merge lets the treasury agent do both without asking anyone.',
+  ],
+  refunds: [
+    'The merge unlocks refunds.',
+    'Main has the write scope. The pull request adds the refund tool. Together, they let the billing agent issue refunds without approval.',
+  ],
+  threshold: [
+    'The limit moves to $500.',
+    'A $100.01 refund is the smallest one that loses its approval step. Try a different amount to see where the decisions diverge.',
+  ],
+  responses: [
+    'Email can go out unreviewed.',
+    'The support agent already searches email on its own. A change to one MCP setting lets it send messages on its own, too.',
+  ],
+  claude: [
+    'Merging a PR no longer prompts.',
+    'Removing one approval rule exposes a broader allow rule. The explicit block on deleting a repository still wins.',
+  ],
+  servers: [
+    'The server behind the tools changed.',
+    'The warehouse endpoint and authentication settings changed. This configuration alone cannot tell us what tools the new server offers.',
+  ],
+}
+let idx = 0,
+  current,
+  report,
+  focus,
+  groupView = false,
+  fixed = false,
+  amount = 10001,
+  copyText = ''
+const money = (n) => '$' + (n / 100).toFixed(2)
+const statusPill = (s) =>
+  '<span class="pill ' +
+  (s === 'auto' ? 'purple' : s === 'ask' ? 'green' : 'gray') +
+  '">' +
+  icon(s) +
+  states[s] +
+  '</span>'
+$('tools').innerHTML =
+  '<span class="mini">' +
+  icon('deny') +
+  'Offline review</span>' +
+  btn('guide', '<span class="hideSmall">Guide</span>', 'quiet', 'book').replace(
+    'type="button"',
+    'type="button" aria-label="Guide"'
+  ) +
+  btn('export', 'Export', 'btn black', 'download')
+$('close').innerHTML = icon('x')
+$('close').onclick = () => $('modal').close()
+$('modal').addEventListener('click', (e) => {
+  if (e.target === $('modal')) $('modal').close()
+})
+if (data.length > 1) {
+  $('nav').hidden = $('mobile').hidden = false
+  $('nav').innerHTML = data.map((c, i) => btn('case:' + i, esc(c.label), '', c.name)).join('')
+  $('cases').innerHTML = data
+    .map((c, i) => '<option value="' + i + '">' + esc(c.label) + '</option>')
+    .join('')
+  $('cases').onchange = (e) => selectCase(+e.target.value)
+}
+function selectCase(i) {
+  idx = i
+  current = data[i]
+  report = current.report
+  fixed = false
+  groupView = report.checks.find((c) => c.combined) ?? false
+  focus = report.changes[0] || report.rows[0]
+  if (data.length > 1) {
+    $('cases').value = idx
+    ;[...$('nav').children].forEach((b, i) => b.setAttribute('aria-current', i === idx))
+  }
+  amount = focus?.fromCents ?? 1
+  render()
+}
+const hasAmounts = () =>
+  focus && report.rows.some((x) => x.agent === focus.agent && x.tool === focus.tool && x.fromCents > 1)
+const match = (r) =>
+  r.agent === focus.agent && r.tool === focus.tool && r.fromCents <= amount && r.toCents >= amount
+const row = () => report.rows.find(match) ?? focus
+const after = () =>
+  fixed ? (report.repair.decisions.find(match)?.state ?? row().after.state) : row().after.state
+function render() {
+  const r = report,
+    n = r.counts,
+    v = fixed ? r.repair : r
+  const joint = r.checks.find((c) => c.combined)
+  const [heading, sub] =
+    caseTitles[current.name] ||
+    (joint
+      ? [
+          'The ' + joint.agent + ' agent can run all ' + joint.tools.length + ' steps.',
+          'Only the merge allows every tool in ' +
+            joint.id +
+            ' to run without approval. Select a decision to see the rule that determined it.',
+        ]
+      : [
+          r.changes.length
+            ? current.descriptions[
+                r.rows.findIndex(
+                  (x) =>
+                    x.agent === r.changes[0].agent &&
+                    x.tool === r.changes[0].tool &&
+                    x.fromCents === r.changes[0].fromCents
+                )
+              ].sentence
+            : r.status === 'empty'
+              ? 'No supported files found.'
+              : r.notes.length
+                ? 'Review the configuration.'
+                : n.failed
+                  ? 'Permission tests failed.'
+                  : 'No tool decisions changed.',
+          r.changes.length
+            ? 'Compare each decision below. Select a tool to inspect the rules that determined its access.'
+            : r.notes[0]?.message || r.limits[0],
+        ])
+  document.title = (current.label || 'Review') + ' · Permission Diff'
+  $('intro').innerHTML =
+    '<div class="row meta"><span class="flag ' +
+    v.status +
+    '">' +
+    icon(v.status) +
+    verdicts[v.status] +
+    '</span><i class="thin"></i><span class="eyebrow">' +
+    (fixed
+      ? 'Fix preview'
+      : n.combined || n.combinedSets
+        ? 'Merge-only access'
+        : current.local
+          ? 'Local comparison'
+          : current.label
+            ? 'Sample pull request'
+            : 'Configuration review') +
+    '</span><i class="thin"></i><span class="mini">' +
+    (current.name
+      ? 'Example ' + (idx + 1) + ' of ' + data.filter((d) => !d.local).length
+      : v.counts.changes + (v.counts.changes === 1 ? ' decision changed' : ' decisions changed')) +
+    '</span></div><h1>' +
+    esc(
+      fixed
+        ? v.counts.changes
+          ? 'The agent now needs approval.'
+          : 'The original access is restored.'
+        : heading
+    ) +
+    '</h1><p class="headingCopy">' +
+    esc(
+      fixed
+        ? 'The patch clears the default review gate. Every previously available tool remains available. No files have changed.'
+        : sub
+    ) +
+    '</p>'
+  if (current.local)
+    $('intro').insertAdjacentHTML('beforeend', btn('clearLocal', 'Clear local review', 'textlink', 'x'))
+  draw()
+  details()
+  $('limits').innerHTML = icon('info') + '<div>' + esc(r.limits.join(' ')) + '</div>'
+}
+function wires(double, style) {
+  const curves = double ? ['M0 23 C26 23 22 50 50 50', 'M0 77 C26 77 22 50 50 50'] : ['M0 50H50']
+  function lines(cls, paths, end) {
+    return (
+      '<svg preserveAspectRatio="none" class="lines ' +
+      cls +
+      '" viewBox="0 0 100 100" aria-hidden="true">' +
+      paths
+        .map((d) => '<path d="' + d + '"/><path class="glide" pathLength="100" d="' + d + '"/>')
+        .join('') +
+      '<path class="end" d="' +
+      end +
+      '"/><path class="glide" pathLength="100" d="' +
+      end +
+      '"/></svg>'
+    )
+  }
+  return (
+    '<div class="wires ' +
+    style +
+    '">' +
+    lines('h', curves, 'M50 50H100') +
+    lines(
+      'v',
+      double ? ['M24 0 C24 42 45 12 50 50', 'M76 0 C76 42 55 12 50 50'] : ['M50 0V50'],
+      'M50 50V100'
+    ) +
+    '<div class="join">' +
+    icon(double ? 'fork' : 'arrow') +
+    '<span>' +
+    (double ? 'Merge' : 'Change') +
+    '</span></div></div>'
+  )
+}
+function parent(x, side) {
+  const isBase = side === 'base',
+    d = isBase ? x.before : x.head
+  const txt = x.cause ? (isBase ? x.head.reason.slice(14) : x.tool) : d.reason
+  const extra = x.cause
+    ? isBase
+      ? 'Missing the tool'
+      : 'Missing the scope'
+    : d.sources[0]
+      ? d.sources[0].path + ':' + d.sources[0].line
+      : 'No matching rule'
+  return btn(
+    'source:' + side,
+    '<div class="split"><span class="nodeName">' +
+      icon(isBase ? 'main' : 'pull') +
+      (isBase ? 'Main' : 'PR branch') +
+      '</span><span class="tag ' +
+      d.state +
+      '">' +
+      icon(d.state) +
+      states[d.state] +
+      '</span></div><code>' +
+      esc(txt).replaceAll('.', '.<wbr>') +
+      '</code><small>' +
+      esc(extra) +
+      '</small>',
+    'node'
+  )
+}
+function groupPanel(group) {
+  const r = report
+  const toggle = r.repair
+    ? '<div class="segment" role="group" aria-label="Compare changes">' +
+      btn('orig', 'Proposed', '').replace('data-op', 'aria-pressed="' + !fixed + '" data-op') +
+      btn('fix', 'With fix', 'fixed').replace('data-op', 'aria-pressed="' + fixed + '" data-op') +
+      '</div>'
+    : ''
+  const columns = r.threeWay
+    ? [
+        ['before', 'Main'],
+        ['head', 'PR branch'],
+        ['after', fixed ? 'With fix' : 'After merge'],
+      ]
+    : [
+        ['before', 'Main'],
+        ['after', fixed ? 'With fix' : 'After merge'],
+      ]
+  const klass = 'om' + (r.threeWay ? '' : ' twocol')
+  const head =
+    '<div class="' +
+    klass +
+    '"><span>MCP tool</span>' +
+    columns.map(([, title]) => '<span>' + title + '</span>').join('') +
+    '</div>'
+  const entries = group.members
+    .map((m, i) => {
+      return (
+        '<div class="' +
+        klass +
+        '"><code class="toolName">' +
+        esc(m.tool).replaceAll('.', '.<wbr>') +
+        '</code>' +
+        columns
+          .map(([side]) => {
+            const patched = fixed && side === 'after'
+            const next = patched
+              ? r.repair.decisions.find(
+                  (d) =>
+                    d.agent === group.agent &&
+                    d.tool === m.tool &&
+                    d.fromCents <= m.after.fromCents &&
+                    d.toCents >= m.after.fromCents
+                )
+              : null
+            const state = next?.state || m[side].state
+            return btn(
+              patched ? 'patch' : 'proof:' + i + '-' + side,
+              states[state],
+              state + (patched ? ' verified' : ''),
+              state
+            )
+          })
+          .join('') +
+        '</div>'
+      )
+    })
+    .join('')
+  const msg = fixed
+    ? 'Approval is required for at least one step.'
+    : 'All listed tools can now run without approval.'
+  $('review').innerHTML =
+    '<div class="reviewer split"><div class="row"><span class="eyebrow">' +
+    icon('ask') +
+    ' Separate duties</span><span class="chip">' +
+    esc(group.id) +
+    '</span></div>' +
+    toggle +
+    '</div>' +
+    '<div class="matrix">' +
+    head +
+    entries +
+    '</div><div class="footbar split"><div class="mini">' +
+    icon('info') +
+    msg +
+    '</div>' +
+    btn('check:' + report.checks.indexOf(group), 'View evidence ' + icon('arrow'), 'flat', 'claude') +
+    '</div>'
+}
+function draw() {
+  if (groupView) {
+    groupPanel(groupView)
+    return
+  }
+  const r = report
+  if (!focus) {
+    $('review').innerHTML =
+      '<div class="noFlow"><h2>' +
+      icon('info') +
+      ' ' +
+      (r.notes.length ? 'Access is unverified' : 'No tool declarations') +
+      '</h2><p>' +
+      esc(r.notes[0]?.message || r.limits[0]) +
+      '</p>' +
+      (r.notes.some((x) => x.before || x.after)
+        ? btn('note:0', 'Inspect evidence', 'flat', 'file')
+        : '') +
+      '</div>'
+    return
+  }
+  const x = row(),
+    state = after(),
+    risk = state === 'auto' && x.before.state !== 'auto'
+  const style = risk ? '' : fixed || !x.changed || state === 'deny' ? 'good' : 'neutral'
+  const what = current.descriptions[report.rows.indexOf(x)].action
+  const title = what.charAt(0).toUpperCase() + what.slice(1)
+  const meaning =
+    fixed && state !== x.after.state ? 'Approval is required before this call.' : x.after.reason
+  const msg = hasAmounts()
+    ? 'Selected range · ' + current.descriptions[report.rows.indexOf(x)].range
+    : x.cause
+      ? fixed
+        ? 'The tool stays available with approval.'
+        : 'Blocked on both branches. Automatic after merge.'
+      : x.combined
+        ? 'The merge grants more access than either parent.'
+        : !fixed && x.changed
+          ? states[x.before.state] + ' → ' + states[state]
+          : state === x.before.state
+            ? 'Same decision as the base.'
+            : 'Approval restored for this tool.'
+  const toggle = r.repair
+    ? '<div class="segment" role="group" aria-label="Compare changes">' +
+      btn('orig', 'Proposed', '').replace('data-op', 'aria-pressed="' + !fixed + '" data-op') +
+      btn('fix', 'With fix', 'fixed').replace('data-op', 'aria-pressed="' + fixed + '" data-op') +
+      '</div>'
+    : ''
+  const input = hasAmounts()
+    ? '<div class="amount"><label for="amount">Test amount</label><span class="money">$<input id="amount" aria-label="Test amount in dollars" type="text" inputmode="decimal" value="' +
+      (amount / 100).toFixed(2) +
+      '"></span>' +
+      [
+        ...new Set(
+          report.rows
+            .filter((q) => q.agent === x.agent && q.tool === x.tool && q.fromCents > 1)
+            .flatMap((q) => [q.fromCents - 1, q.fromCents])
+        ),
+      ]
+        .slice(0, 4)
+        .map((n) => btn('amt:' + n, money(n), ''))
+        .join('') +
+      '<output id="result" aria-live="polite">' +
+      states[x.before.state] +
+      ' → ' +
+      states[state] +
+      '</output></div>'
+    : ''
+  $('review').innerHTML =
+    '<div class="reviewer split"><div class="row"><span class="eyebrow">' +
+    icon('branch') +
+    ' Access path</span><span class="chip">' +
+    esc(x.agent + ' / ' + x.tool) +
+    '</span></div>' +
+    toggle +
+    '</div>' +
+    '<div class="flow ' +
+    (x.head ? '' : 'two') +
+    '"><div class="parents">' +
+    parent(x, 'base') +
+    (x.head ? parent(x, 'branch') : '') +
+    '</div>' +
+    wires(!!x.head, style) +
+    btn(
+      fixed ? 'patch' : 'source:merge',
+      '<div class="split"><span class="nodeName">' +
+        icon('fork') +
+        (fixed ? 'With fix' : 'After merge') +
+        '</span><span class="tag ' +
+        (style === 'good' ? 'ok' : state) +
+        '">' +
+        icon(state) +
+        states[state] +
+        '</span></div><div class="main">' +
+        esc(title) +
+        '</div><small>' +
+        esc(meaning) +
+        '</small>',
+      'node output ' + style
+    ) +
+    '</div>' +
+    input +
+    '<div class="footbar split"><div class="mini">' +
+    icon('info') +
+    esc(msg) +
+    '</div>' +
+    btn('trace', 'View evidence ' + icon('arrow'), 'flat', 'claude') +
+    '</div>'
+  if ($('amount')) {
+    const input = $('amount')
+    input.addEventListener('input', () => {
+      const str = input.value
+      const n = Math.round(Number(str) * 100)
+      if (!/^\d{1,11}(?:\.\d{0,2})?$/.test(str) || n < 1 || n > 1e12) {
+        $('result').textContent = 'Enter $0.01 to $10 billion.'
+        return
+      }
+      const pos = input.selectionStart
+      amount = n
+      draw()
+      $('amount').value = str
+      $('amount').focus({ preventScroll: true })
+      $('amount').setSelectionRange(pos, pos)
+      details()
+    })
+  }
+}
+
+function details() {
+  const r = report,
+    v = fixed ? r.repair : r
+  const tests = r.checks
+    .map((c, i) => {
+      const pass = v.checks[i].passed
+      const customer =
+        (c.fromCents ? ' from ' + money(c.fromCents) : '') +
+        (c.toCents ? ' up to ' + money(c.toCents) : '')
+      return btn(
+        'check:' + i,
+        '<span class="ckname"><code>' +
+          esc(c.id) +
+          '</code><small>' +
+          esc(c.unresolved ? 'Unknown agent · ' + c.agent : expects[c.expect] + customer) +
+          (c.origin === 'proposed' ? ' · proposed' : '') +
+          '</small></span><span class="pill ' +
+          (pass ? 'green' : 'red') +
+          '">' +
+          icon(pass ? 'check' : 'x') +
+          (pass ? 'Pass' : 'Fail') +
+          '</span>',
+        'check'
+      )
+    })
+    .join('')
+  const testsPanel =
+    '<article class="box"><div class="split boxHead"><h2>' +
+    icon('list') +
+    ' Permission tests</h2><span class="mini">' +
+    (v.checks.length - v.counts.failed) +
+    ' of ' +
+    v.checks.length +
+    ' passing</span></div>' +
+    (tests ||
+      '<p>No permission tests declared. Add one to protect a decision on future pull requests.</p>') +
+    (!groupView && focus && current.descriptions[r.rows.indexOf(row())]?.test
+      ? btn('pin', 'Create regression test', 'textlink', 'patch')
+      : '') +
+    '</article>'
+  let patch = ''
+  if (r.repair) {
+    const operations = r.repair.patch,
+      last = operations.at(-1)
+    const prop = last.path.split('/').pop()
+    const desc =
+      {
+        payouts: 'Keep payout creation automatic. Ask for approval before release.',
+        refunds: 'Keep refund lookup automatic. Ask before moving money.',
+        threshold: 'Restore the $100 approval threshold and keep small refunds automatic.',
+        responses: 'Keep search automatic and require approval before sending email.',
+        claude: 'Restore the approval step for merging a pull request.',
+      }[current.name] || 'Require approval without disabling a modeled tool.'
+    const line = (value) => esc(JSON.stringify(prop) + ': ' + JSON.stringify(value))
+    patch =
+      '<article class="box patch"><div class="split"><h2>' +
+      icon('patch') +
+      ' Suggested fix</h2><span class="pill green">' +
+      icon('ask') +
+      'Re-tested</span></div><p class="subtitle">' +
+      desc +
+      '</p><div class="diff"><div class="file">' +
+      esc(r.repair.path) +
+      ':' +
+      r.repair.source.line +
+      '</div>' +
+      (operations.length > 1 ? '<div class="minus">− ' + line(operations[0].value) + '</div>' : '') +
+      '<div class="plus">+ ' +
+      line(last.value) +
+      '</div></div><div class="split">' +
+      btn(fixed ? 'orig' : 'fix', fixed ? 'Show original' : 'Preview fix', 'btn primary', 'eye') +
+      btn('patch', 'View patch', 'textlink', 'claude') +
+      '</div></article>'
+  } else
+    patch =
+      '<article class="box patch"><h2>' +
+      icon('info') +
+      ' Review notes</h2><p class="subtitle">' +
+      esc(
+        r.notes.length
+          ? 'Check each configuration change before accepting the proposed access.'
+          : r.status === 'pass'
+            ? 'No blocking changes found by the default gate.'
+            : 'No single approval edit resolved all blocking changes.'
+      ) +
+      '</p>' +
+      btn('guide', 'Reading the report', 'btn', 'book') +
+      '</article>'
+  const notes = r.notes
+    .map(
+      (n, i) =>
+        '<p>' +
+        icon('info') +
+        '<span>' +
+        esc(n.message) +
+        '</span></p>' +
+        (n.before || n.after ? btn('note:' + i, 'Inspect source', 'textlink', 'file') : '')
+    )
+    .join('')
+  let decisions = ''
+  const all = r.rows.map((x, i) => [x, i]).sort(([a], [b]) => Number(b.changed) - Number(a.changed))
+  for (const [x, i] of all) {
+    const state = fixed
+      ? (r.repair.decisions.find(
+          (q) =>
+            q.agent === x.agent &&
+            q.tool === x.tool &&
+            q.fromCents <= x.fromCents &&
+            q.toCents >= x.fromCents
+        )?.state ?? x.after.state)
+      : x.after.state
+    decisions += btn(
+      'row:' + i,
+      '<span><code>' +
+        esc(x.agent + ' / ' + x.tool) +
+        '</code><span class="mini">' +
+        esc(
+          current.descriptions[i].range ||
+            (x.tool.endsWith('.*') ? 'Other matching tools' : 'All requests')
+        ) +
+        '</span></span><span>' +
+        statusPill(x.before.state) +
+        '</span>' +
+        icon('arrow') +
+        '<span>' +
+        statusPill(state) +
+        '</span>',
+      'record ' + (!groupView && row() === x ? 'active' : '')
+    )
+  }
+  $('details').innerHTML =
+    '<div class="grid ' +
+    (r.repair ? 'withRepair' : '') +
+    '">' +
+    testsPanel +
+    patch +
+    '</div>' +
+    (decisions
+      ? '<section class="box more"><div class="split boxHead"><h2>All decisions</h2>' +
+        (r.counts.combinedSets && !groupView
+          ? btn('setView', 'Show combined access', 'textlink', 'fork')
+          : '') +
+        '<span class="mini">Main → ' +
+        (fixed ? 'With fix' : 'After merge') +
+        '</span></div>' +
+        decisions +
+        '</section>'
+      : '') +
+    (notes
+      ? '<section class="box more"><h2>Configuration changes</h2><div class="notes">' +
+        notes +
+        '</div></section>'
+      : '')
+}
+function modal(title, inner, copy) {
+  copyText = copy
+  $('dialogTitle').textContent = title
+  $('dialogBody').innerHTML = inner + (copy ? btn('copy', 'Copy JSON', 'btn primary', 'copy') : '')
+  if (!$('modal').open) $('modal').showModal()
+  $('modal').scrollTop = 0
+}
+function jsonBlock(v) {
+  return '<pre class="solo">' + esc(JSON.stringify(v, null, 2)) + '</pre>'
+}
+function evidence(side, refs) {
+  const label = { base: 'Main', branch: 'PR branch', merge: 'After merge' }[side]
+  const unique = refs.filter(
+    (s, i) => s && refs.findIndex((a) => a?.line === s.line && a.path === s.path) === i
+  )
+  if (!unique.length) return '<p>No matching declaration.</p>'
+  const file = unique[0].path,
+    raw = current.files?.[side]?.[file]
+  const links = unique.map((s) => {
+    const value = esc(s.path + ':' + s.line)
+    const base = current.links[side]
+    return base
+      ? '<a target="_blank" rel="noopener noreferrer" href="' +
+          esc(base + '/' + s.path + '#L' + s.line) +
+          '">' +
+          value +
+          '</a>'
+      : value
+  })
+  return (
+    '<div class="inside"><h3>' +
+    label +
+    '</h3><div class="mono mini" style="display:block">' +
+    links.join(' · ') +
+    '</div>' +
+    (raw
+      ? '<pre>' +
+        raw
+          .trimEnd()
+          .split('\n')
+          .map(
+            (line, i) =>
+              '<span class="' +
+              (unique.some((s) => s.line === i + 1) ? 'marked' : '') +
+              '"><b>' +
+              String(i + 1).padStart(2, ' ') +
+              '</b>' +
+              esc(line) +
+              '</span>'
+          )
+          .join('') +
+        '</pre>'
+      : '<p>' + unique.map((s) => esc(s.pointer || '/')).join(' · ') + '</p>') +
+    '</div>'
+  )
+}
+function source(side) {
+  const x = row(),
+    d = x[{ base: 'before', branch: 'head', merge: 'after' }[side]]
+  return (
+    '<p><strong>' +
+    esc(states[d.state]) +
+    '</strong> · ' +
+    esc(d.reason) +
+    '</p>' +
+    evidence(side, [...d.sources, x.cause?.[side]])
+  )
+}
+function download(which) {
+  const entry = {
+    json: ['review.json', JSON.stringify(report, null, 2)],
+    md: ['review.md', current.summary],
+    patch: ['approval.patch.json', JSON.stringify(report.repair?.patch, null, 2)],
+  }[which]
+  const blob = new Blob([entry[1]], { type: which === 'md' ? 'text/markdown' : 'application/json' })
+  const href = URL.createObjectURL(blob),
+    a = document.createElement('a')
+  a.href = href
+  a.download = entry[0]
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(href), 30000)
+  $('modal').close()
+}
+document.addEventListener('click', async (event) => {
+  const target = event.target.closest('[data-op]')
+  if (!target) return
+  const [op, value] = target.dataset.op.split(':'),
+    r = report,
+    x = row()
+  if (op === 'case') {
+    selectCase(+value)
+    return
+  }
+  if (op === 'guide')
+    modal(
+      'Reading Permission Diff',
+      '<h3>Read across the branches</h3><p>Compare the base with the proposed merge. If the PR branch is available too, a merge-only finding means the result grants more access than either parent. Select any node to see its evidence.</p>' +
+        '<h3>Check a concrete decision</h3><p>Automatic means the modeled policy skips approval. Needs approval means the agent must ask. Blocked means a required grant or tool is missing, or an explicit rule denies it. Client default depends on other settings.</p>' +
+        '<h3>Review the fix</h3><p>When a narrower approval edit clears every default blocker without disabling tools, the report includes the re-tested patch. The preview is local. Nothing is applied automatically.</p>' +
+        '<h3>Know the limit</h3><p>These are static declarations. Verify the real server, tokens and runtime policy separately. Exports always represent the original proposal, with the repair listed separately.</p>'
+    )
+  if (op === 'export')
+    modal(
+      'Export review',
+      '<p>Download the original proposed change and its review.</p>' +
+        btn('save:md', 'GitHub Markdown', 'entry', 'download') +
+        btn('save:json', 'Decision report · JSON', 'entry', 'download') +
+        (r.repair ? btn('save:patch', 'Verified JSON Patch', 'entry', 'download') : '')
+    )
+  if (op === 'save') download(value)
+  if (op === 'fix' || op === 'orig') {
+    fixed = op === 'fix'
+    const fromTop = target.closest('.segment')
+    render()
+    if (!fromTop) $('intro').scrollIntoView({ block: 'start' })
+    document.querySelector('.segment [aria-pressed=true]')?.focus({ preventScroll: true })
+    $('announce').textContent = fixed ? 'Showing verified alternative' : 'Showing original proposal'
+  }
+  if (op === 'amt') {
+    amount = +value
+    draw()
+    details()
+    document.querySelector('[data-op="amt:' + value + '"]')?.focus({ preventScroll: true })
+  }
+  if (op === 'setView') {
+    groupView = r.checks.find((c) => c.combined)
+    draw()
+    details()
+    $('review').scrollIntoView({ block: 'center' })
+  }
+  if (op === 'proof') {
+    const [i, side] = value.split('-'),
+      m = groupView.members[Number(i)],
+      d = m[side]
+    modal(
+      m.tool,
+      '<p><strong>' +
+        esc(states[d.state]) +
+        '</strong> · ' +
+        esc(d.reason) +
+        '</p>' +
+        evidence({ before: 'base', head: 'branch', after: 'merge' }[side], d.sources)
+    )
+  }
+  if (op === 'source') modal('Decision evidence', source(value))
+  if (op === 'trace')
+    modal(
+      fixed ? 'Original evidence and patch' : 'Decision evidence',
+      '<p><code>' +
+        esc(x.agent + ' / ' + x.tool) +
+        '</code></p>' +
+        (x.cause ? '<p>' + esc(x.cause.message) + '</p>' : '') +
+        (fixed ? jsonBlock(r.repair.patch) : '') +
+        source('base') +
+        (x.head ? source('branch') : '') +
+        source('merge')
+    )
+  if (op === 'row') {
+    groupView = false
+    focus = r.rows[+value]
+    amount = focus.fromCents
+    draw()
+    details()
+    $('review').scrollIntoView({ block: 'center' })
+    $('announce').textContent = 'Showing ' + focus.tool
+  }
+  if (op === 'check') {
+    const c = r.checks[+value]
+    if (c.unresolved) {
+      modal(
+        c.id,
+        '<p>Unknown agent <code>' +
+          esc(c.agent) +
+          '</code>. Check the file stem or native profile name.</p>' +
+          evidence(c.origin === 'base' ? 'base' : 'merge', [c.source])
+      )
+      return
+    }
+    if (c.members) {
+      const why = fixed
+        ? 'The proposed fix keeps these duties separate.'
+        : c.passed
+          ? 'At least one tool is blocked or requires approval.'
+          : c.actual === 'default'
+            ? 'Client settings may change this decision.'
+            : 'The agent can run every tool without approval.'
+      modal(
+        c.id,
+        '<h3>' +
+          esc(c.agent) +
+          '</h3><p>' +
+          esc(why) +
+          '</p>' +
+          c.members
+            .map(
+              (m) =>
+                '<p><code>' +
+                esc(m.tool) +
+                '</code> · ' +
+                esc(states[m.after.state]) +
+                ' in the proposed merge</p>'
+            )
+            .join('') +
+          evidence(c.origin === 'base' ? 'base' : 'merge', [c.source]) +
+          evidence('merge', c.evidence)
+      )
+      return
+    }
+    modal(
+      c.id,
+      '<h3>' +
+        esc(c.agent + ' / ' + c.tool) +
+        '</h3><p>' +
+        esc(expects[c.expect]) +
+        ' · ' +
+        (fixed ? 'Pass with fix' : c.passed ? 'Pass' : 'Fail') +
+        '</p>' +
+        (!c.passed
+          ? '<p>Proposed result · ' +
+            states[c.actual] +
+            (c.atCents > 1 ? ' at ' + money(c.atCents) : '') +
+            '</p>'
+          : '') +
+        evidence(c.origin === 'base' ? 'base' : 'merge', [c.source]) +
+        (c.evidence?.length ? evidence('merge', c.evidence) : '')
+    )
+  }
+  if (op === 'note') {
+    const n = r.notes[+value]
+    modal(
+      'Configuration evidence',
+      '<p>' +
+        esc(n.message) +
+        '</p>' +
+        (n.before ? evidence('base', [n.before]) : '') +
+        (n.after ? evidence('merge', [n.after]) : '')
+    )
+  }
+  if (op === 'patch')
+    modal(
+      'Verified JSON Patch',
+      '<p>Review the operations for <code>' +
+        esc(r.repair.path) +
+        '</code>. They were re-tested against the merged configuration. No files were edited.</p>' +
+        jsonBlock(r.repair.patch) +
+        btn('save:patch', 'Download', 'btn', 'download') +
+        '<br>',
+      JSON.stringify(r.repair.patch, null, 2)
+    )
+  if (op === 'pin') {
+    const test = current.descriptions[r.rows.indexOf(x)].test
+    modal(
+      'Preserve the base decision',
+      '<p>Add this to <code>checks</code> in <code>.permission-diff.json</code> to keep this exact decision in future reviews. Give the test a unique id. It may differ from the suggested fix.</p>' +
+        jsonBlock(test),
+      JSON.stringify(test, null, 2)
+    )
+  }
+  if (op === 'copy') {
+    try {
+      await navigator.clipboard.writeText(copyText)
+      target.textContent = 'Copied'
+    } catch {
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.selectAllChildren(document.querySelector('dialog pre.solo'))
+      target.textContent = 'Selected · copy manually'
+    }
+  }
+})
+selectCase(0)
+</script>
+
+</body>
+</html>

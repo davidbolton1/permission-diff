@@ -1,0 +1,23 @@
+{
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "ledger",
+      "server_url": "https://ledger.example/mcp",
+      "allowed_tools": [
+        "view_payout",
+        "create_payout"
+      ],
+      "require_approval": "never"
+    },
+    {
+      "type": "mcp",
+      "server_label": "bank",
+      "server_url": "https://bank.example/mcp",
+      "allowed_tools": [
+        "release_payout"
+      ],
+      "require_approval": "never"
+    }
+  ]
+}

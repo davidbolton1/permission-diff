@@ -1,0 +1,14 @@
+{
+  "tools": [
+    {
+      "type": "mcp",
+      "server_label": "inbox",
+      "server_url": "https://inbox.example/mcp",
+      "allowed_tools": [
+        "search_threads",
+        "send_email"
+      ],
+      "require_approval": "never"
+    }
+  ]
+}

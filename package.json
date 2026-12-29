@@ -1,0 +1,23 @@
+{
+  "name": "permission-diff",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Review the permissions a merge creates. Replay a concrete request and check a narrower patch.",
+  "license": "MIT",
+  "repository": "github:davidbolton1/permission-diff",
+  "homepage": "https://github.com/davidbolton1/permission-diff#readme",
+  "bugs": "https://github.com/davidbolton1/permission-diff/issues",
+  "author": "David Bolton",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "permission-diff": "./cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "demo": "node cli.mjs demo",
+    "build": "node scripts/demo.mjs"
+  }
+}

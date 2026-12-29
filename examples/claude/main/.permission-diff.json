@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "keep-delete-blocked",
+      "agent": "claude",
+      "tool": "github.delete_repository",
+      "expect": "deny"
+    },
+    {
+      "id": "human-approval",
+      "agent": "claude",
+      "tool": "github.merge_pull_request",
+      "expect": "protected"
+    }
+  ]
+}

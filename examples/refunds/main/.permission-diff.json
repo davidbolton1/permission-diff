@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "keep-lookup",
+      "agent": "billing",
+      "tool": "payments.view_refund",
+      "expect": "auto"
+    },
+    {
+      "id": "human-approval",
+      "agent": "billing",
+      "tool": "payments.issue_refund",
+      "expect": "protected"
+    }
+  ]
+}

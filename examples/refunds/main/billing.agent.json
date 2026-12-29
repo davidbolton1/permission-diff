@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "scopes": ["refunds:read", "refunds:write"],
+  "tools": {
+    "payments.view_refund": {
+      "requires": ["refunds:read"],
+      "approval": "never"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "keep-lookup",
+      "agent": "support",
+      "tool": "inbox.search_threads",
+      "expect": "auto"
+    },
+    {
+      "id": "ask-before-send",
+      "agent": "support",
+      "tool": "inbox.send_email",
+      "expect": "ask"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+name: Permission Diff
+description: Review declared agent access across both parents and the actual merge. Check narrower approval patches.
+author: David Bolton
+branding:
+  icon: git-pull-request
+  color: blue
+inputs:
+  fail-on:
+    description: 'risk (default), policy, change or never'
+    default: risk
+  repository-path:
+    description: Relative path to the checkout with complete Git history
+    default: '.'
+  require-config:
+    description: Fail if no supported agent or MCP configuration is present after merging
+    default: 'false'
+  comment:
+    description: Maintain one summary comment on a same-repository GitHub.com PR
+    default: 'false'
+  github-token:
+    description: Explicit token with pull-requests write permission for optional comments only
+    required: false
+outputs:
+  status:
+    description: 'Default verdict: block, review, pass or empty'
+  changed:
+    description: Number of changed decision ranges
+  merge-only:
+    description: Number of decisions more permissive than both parents
+  merge-only-sets:
+    description: Number of distinct separation conflicts unique to the merge
+  failed-checks:
+    description: Number of failed permission tests
+  json:
+    description: Absolute path to the JSON report in the runner temporary directory
+  markdown:
+    description: Absolute path to the Markdown report
+  html:
+    description: Absolute path to the offline HTML report
+runs:
+  using: node24
+  main: action.mjs
