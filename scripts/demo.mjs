@@ -21,8 +21,21 @@ const sources = ['json', 'model', 'analyze', 'markdown'].map((name) => {
 const bundle = '(()=>{\n"use strict"\n' + sources.join('\n') + '\n' + read('playground.js') + '\n})()'
 new Script(bundle)
 if (/<\/script/i.test(bundle)) throw new Error('Inline script contains an end tag')
-const demo = html(cases).replace('</body>', () => '<script>\n' + bundle + '\n</script>\n</body>')
-writeFileSync(new URL('../docs/Permission-Diff.html', import.meta.url), demo)
+const demo = html(cases)
+  .replace('<title>Permission Diff · Review</title>', () =>
+    [
+      '<title>Permission Diff · Review agent permissions before merging</title>',
+      '<meta name="description" content="Try six interactive pull requests. Review agent access, find tools that bypass approval together, and preview a narrower fix.">',
+      '<meta name="referrer" content="no-referrer">',
+      '<link rel="icon" href="data:image/svg+xml,' +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#593de7"/><path d="M10 10v16m16-16c0 10-16 6-16 16" stroke="white" fill="none" stroke-width="3"/><g fill="white"><circle cx="10" cy="10" r="3"/><circle cx="26" cy="10" r="3"/><circle cx="10" cy="26" r="3"/></g></svg>'
+        ) +
+        '">',
+    ].join('\n')
+  )
+  .replace('</body>', () => '<script>\n' + bundle + '\n</script>\n</body>')
+writeFileSync(new URL('../docs/index.html', import.meta.url), demo)
 writeFileSync(new URL('../docs/sample-review.md', import.meta.url), markdown(cases[0].report))
 writeFileSync(
   new URL('../docs/payout-review.md', import.meta.url),

@@ -10,6 +10,45 @@ const formats = [
   ['code', 'VS Code', '.vscode/mcp.json'],
 ]
 const sampleCount = data.length
+// A shared URL can only select one of the bundled examples. Local comparisons
+// never enter the URL, browser storage, or any outgoing request.
+const examplesByHash = new Map(data.map((item, i) => ['#' + item.name, i]))
+function openSharedExample() {
+  if (examplesByHash.has(location.hash)) selectCase(examplesByHash.get(location.hash))
+}
+openSharedExample()
+window.addEventListener('hashchange', openSharedExample)
+if (location.protocol === 'https:' || location.protocol === 'http:') {
+  const keepExampleLink = () => {
+    if (idx >= sampleCount || current.local) return
+    try {
+      history.replaceState(null, '', '#' + data[idx].name)
+    } catch {
+      // Restricted preview frames can still use the comparison tools.
+    }
+  }
+  $('cases').addEventListener('change', keepExampleLink)
+  window.addEventListener('click', (e) => {
+    if (e.target.closest('[data-op^="case:"], [data-op="clearLocal"]')) keepExampleLink()
+  })
+  const repo = 'https://github.com/davidbolton1/permission-diff'
+  const projectLink = (label, path) =>
+    '<a class="textlink" target="_blank" rel="noopener noreferrer" href="' +
+    repo +
+    path +
+    '">' +
+    label +
+    '</a>'
+  const badge = $('tools').querySelector('.mini')
+  badge.innerHTML = projectLink('View on GitHub ↗', '')
+  $('limits').insertAdjacentHTML(
+    'beforebegin',
+    '<div class="row" style="flex-wrap:wrap;margin:16px 0;gap:6px 14px">' +
+      projectLink('See the payout PR ↗', '/pull/1') +
+      projectLink('Install the Action ↗', '#install-the-github-action') +
+      '<a class="textlink" href="index.html" download="Permission-Diff.html">Save offline copy</a></div>'
+  )
+}
 const editorButton = document.createElement('button')
 editorButton.className = 'btn compareButton'
 editorButton.innerHTML = icon('branch') + 'Compare<span class="hideSmall"> files</span>'

@@ -10,7 +10,7 @@ Permission Diff checks both parents and the proposed GitHub merge. It points to 
 
 ![A write scope and a refund tool combine in the merge to allow issuing refunds.](docs/merge.svg)
 
-[Download the offline demo](https://github.com/davidbolton1/permission-diff/raw/refs/heads/main/docs/Permission-Diff.html) · [Read a PR review](docs/payout-review.md) · [Install the Action](#install-the-github-action) · [Supported formats](#what-gets-picked-up)
+[Download the offline demo](https://github.com/davidbolton1/permission-diff/raw/refs/heads/main/docs/index.html) · [See the live PR](https://github.com/davidbolton1/permission-diff/pull/1) · [Install the Action](#install-the-github-action) · [Supported formats](#what-gets-picked-up)
 
 ## Try it in a minute
 
@@ -43,12 +43,14 @@ All six demos use fictional data. The CLI and Action use the same comparison eng
 
 ## Catch combinations across MCP servers
 
-The treasury agent can create a payout on main. Its PR branch can release one. Comparing tools individually misses something important. Only the merge lets a single agent perform **both steps without approval**.
+In [PR #1](https://github.com/davidbolton1/permission-diff/pull/1), the treasury agent gained one bank tool. Meanwhile, a change to the ledger on the base branch had made payout creation automatic. **Only the merge let one agent create and release a payout without approval.**
 
-| Tool | Main | PR branch | After merge |
+| Tool | Base | Original PR | Original merge |
 | --- | --- | --- | --- |
 | `ledger.create_payout` | Automatic | Ask | Automatic |
-| `bank.release_payout` | Ask | Automatic | Automatic |
+| `bank.release_payout` | Blocked | Automatic | Automatic |
+
+[The first check failed](https://github.com/davidbolton1/permission-diff/actions/runs/52628391318). The Action suggested narrowing the bank's approval exemption to status lookups. After [that one edit](https://github.com/davidbolton1/permission-diff/pull/1/commits/2e845a9fe4e3fc2266d1aa016e7bb0aa5330c5af), [the check passed](https://github.com/davidbolton1/permission-diff/actions/runs/52628506845). Both lookups stayed automatic. Release now needs a person.
 
 Declare which duties must stay separate in `.permission-diff.json`. This example uses a native [OpenAI Responses MCP snapshot](examples/payouts/merged/treasury.responses.json).
 
@@ -103,13 +105,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: davidbolton1/permission-diff@main
+      - uses: davidbolton1/permission-diff@544803293e51220c64d7866eca6be2a5c826638a
         id: review
         with:
           fail-on: risk
 ```
 
-Pin the action to a reviewed full commit SHA before enforcing the check. Set `fail-on: never` for an observation period. See our [own workflow](.github/workflows/review.yml) for an example of preserving the HTML, Markdown and JSON reports even when the gate fails.
+The example pins the Action to the [commit tested on PR #1](https://github.com/davidbolton1/permission-diff/commit/544803293e51220c64d7866eca6be2a5c826638a). Review any new commit before updating the pin. Set `fail-on: never` for an observation period. See our [own workflow](.github/workflows/review.yml) for an example of preserving the HTML, Markdown and JSON reports even when the gate fails.
 
 <details>
 <summary>Install a copy of the Action inside your own repository</summary>

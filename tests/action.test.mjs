@@ -203,7 +203,7 @@ test('GitHub Action detects a native cross-server separation conflict in an actu
   const doc = JSON.parse(text(file))
   doc.tools[0].require_approval = { never: { tool_names: ['view_payout'] } }
   writeFileSync(file, JSON.stringify(doc, null, 2) + '\n')
-  commit('require approval on both tools')
+  commit('require approval to create payouts and allow status lookups')
   git('switch', '-qc', 'finance')
   copy('branch')
   const head = commit('release tool')

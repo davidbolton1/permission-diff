@@ -15,9 +15,9 @@
       "server_label": "bank",
       "server_url": "https://bank.example/mcp",
       "allowed_tools": [
-        "release_payout"
+        "get_payout_status"
       ],
-      "require_approval": "always"
+      "require_approval": "never"
     }
   ]
 }

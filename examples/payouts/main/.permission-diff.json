@@ -17,10 +17,10 @@
       "expect": "auto"
     },
     {
-      "id": "allow-release",
+      "id": "keep-bank-status",
       "agent": "treasury",
-      "tool": "bank.release_payout",
-      "expect": "available"
+      "tool": "bank.get_payout_status",
+      "expect": "auto"
     }
   ]
 }

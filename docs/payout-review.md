@@ -1,6 +1,6 @@
 ## Permission Diff · Changes requested
 
-1 changed decision · 1 merge-only tool set · 1 failed check · 3 tool patterns
+1 changed decision · 1 merge-only tool set · 1 failed check · 4 tool patterns
 
 **Only the merge lets `treasury` run all of these tools without approval.** `ledger.create_payout` + `bank.release_payout`
 
@@ -11,22 +11,22 @@
 | Tool | Base | Branch | Merged |
 | --- | --- | --- | --- |
 | `ledger.create_payout` | Automatic `treasury.responses.json:11` | Approval required `treasury.responses.json:11` | Automatic `treasury.responses.json:11` |
-| `bank.release_payout` | Approval required `treasury.responses.json:20` | Automatic `treasury.responses.json:26` | Automatic `treasury.responses.json:20` |
+| `bank.release_payout` | Blocked `treasury.responses.json:17` | Automatic `treasury.responses.json:27` | Automatic `treasury.responses.json:21` |
 
 - **Pass** `keep-lookup` · `treasury / ledger.view_payout` · expected auto · base `.permission-diff.json:13`
-- **Pass** `allow-release` · `treasury / bank.release_payout` · expected available · base `.permission-diff.json:19`
+- **Pass** `keep-bank-status` · `treasury / bank.get_payout_status` · expected auto · base `.permission-diff.json:19`
 
 ### `treasury / bank.release_payout`
 The treasury agent can independently release a payout.
-- **Base** · Approval required `treasury.responses.json:18` `treasury.responses.json:20`
-- **Branch** · Automatic · Approval skipped `treasury.responses.json:24` `treasury.responses.json:26`
-- **Merged** · Automatic · Approval skipped `treasury.responses.json:18` `treasury.responses.json:20`
+- **Base** · Blocked · Outside the tool list `treasury.responses.json:17`
+- **Branch** · Automatic · Approval skipped `treasury.responses.json:25` `treasury.responses.json:27`
+- **Merged** · Automatic · Approval skipped `treasury.responses.json:19` `treasury.responses.json:21`
 
 Example request · `{"agent":"treasury","tool":"bank.release_payout"}`
 
 ### Verified alternative
 
-Require approval in `treasury.responses.json:20`. Re-analysis returned **Checks passed** with 3 passing tests. No modeled tool was disabled.
+Require approval in `treasury.responses.json:21`. Re-analysis returned **Review needed** with 3 passing tests. No modeled tool was disabled.
 
 ```json
 [
@@ -38,7 +38,13 @@ Require approval in `treasury.responses.json:20`. Re-analysis returned **Checks 
   {
     "op": "replace",
     "path": "/tools/1/require_approval",
-    "value": "always"
+    "value": {
+      "never": {
+        "tool_names": [
+          "get_payout_status"
+        ]
+      }
+    }
   }
 ]
 ```
@@ -52,7 +58,7 @@ Add this entry to the checks array in `.permission-diff.json` if the previous be
   "id": "preserve-decision",
   "agent": "treasury",
   "tool": "bank.release_payout",
-  "expect": "ask"
+  "expect": "deny"
 }
 ```
 

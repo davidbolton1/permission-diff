@@ -21,7 +21,8 @@ async function verify() {
     page.on('request', (r) => {
       if (r.url().startsWith('http')) errors.push('Unexpected network request')
     })
-    await page.goto(pathToFileURL(resolve(__dirname, '../docs/Permission-Diff.html')).href)
+    const file = resolve(__dirname, '../docs/index.html')
+    await page.goto(pathToFileURL(file).href)
     const hit = (op) =>
       page.evaluate((key) => document.querySelector('[data-op="' + key + '"]').click(), op)
     const editor = () => page.locator('.compareButton').click()
@@ -76,6 +77,28 @@ async function verify() {
       }, count)
       assert.deepEqual(overflow, [], 'Overflow at ' + width + 'px: ' + JSON.stringify(overflow))
     }
+    assert.deepEqual(errors, [])
+    const site = await browser.newPage({ viewport: { width: 390, height: 844 } })
+    site.on('pageerror', (e) => errors.push(e.message))
+    const origin = 'https://example.test/permission-diff/'
+    await site.route('**/*', (route) => {
+      if (route.request().url() === origin)
+        return route.fulfill({ path: file, contentType: 'text/html' })
+      errors.push('Unexpected request from demo')
+      return route.abort()
+    })
+    await site.goto(origin + '#payouts')
+    assert.match(await site.title(), /Payout control/)
+    assert.equal(await site.locator('a[download="Permission-Diff.html"]').count(), 1)
+    await site.locator('#cases').selectOption('1')
+    assert.equal(site.url(), origin + '#threshold')
+    await site.locator('.compareButton').click()
+    await site.locator('[data-op="loadSample"]').click()
+    await site.locator('[data-op="compareNow"]').click()
+    await site.locator('[data-op="clearLocal"]').waitFor()
+    assert.equal(site.url(), origin + '#threshold')
+    await site.locator('[data-op="clearLocal"]').click()
+    assert.equal(site.url(), origin + '#refunds')
     assert.deepEqual(errors, [])
     console.log('Browser checks passed across ' + count + ' scenarios and five widths.')
   } finally {
