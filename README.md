@@ -10,13 +10,15 @@ Permission Diff checks both parents and the proposed GitHub merge. It points to 
 
 ![A write scope and a refund tool combine in the merge to allow issuing refunds.](docs/merge.svg)
 
-[Download the offline demo](https://github.com/davidbolton1/permission-diff/raw/refs/heads/main/docs/index.html) · [See the live PR](https://github.com/davidbolton1/permission-diff/pull/1) · [Install the Action](#install-the-github-action) · [Supported formats](#what-gets-picked-up)
+**[Try the interactive demo](https://davidbolton1.github.io/permission-diff/#payouts)** · [See the live PR](https://github.com/davidbolton1/permission-diff/pull/1) · [Install the Action](#install-the-github-action) · [Supported formats](#what-gets-picked-up)
 
 ## Try it in a minute
 
 ### In a browser
 
-Open the downloaded HTML file. Select **Payout control**, then **With fix**. The agent can still create payouts, but a person must approve release. In **Approval limit**, compare $100.00 with $100.01.
+Open [Payout control](https://davidbolton1.github.io/permission-diff/#payouts). Select **With fix** and watch the failing test turn green. The agent can still create payouts, but a person must approve release. In [Approval limit](https://davidbolton1.github.io/permission-diff/#threshold), compare $100.00 with $100.01.
+
+For offline use, [download the standalone HTML file](https://github.com/davidbolton1/permission-diff/raw/refs/heads/main/docs/index.html) or select **Save offline copy** at the bottom of the demo. Open the file in a browser.
 
 Select **Compare files** to try your own configuration. Supply a base and a proposed result. Add the PR branch to detect access created only by the merge. Input stays in the tab. Exports include tool names, scope IDs, decisions and source locations. Remove credentials before pasting. The browser compares one configuration at a time.
 
@@ -89,7 +91,7 @@ The last example exits 1 on purpose. The local default is `--fail-on never`. Use
 
 ## Install the GitHub Action
 
-Save this workflow as `.github/workflows/permission-diff.yml`. The job needs read access to the repository and a complete checkout. It reads Git objects without running the proposed agent or calling its MCP servers.
+Save this workflow as `.github/workflows/permission-diff.yml`. The default job publishes a summary and inline annotations with read access and a complete checkout. It reads Git objects without running the proposed agent or calling its MCP servers.
 
 ```yaml
 name: Review agent permissions
@@ -112,6 +114,8 @@ jobs:
 ```
 
 The example pins the Action to the [commit tested on PR #1](https://github.com/davidbolton1/permission-diff/commit/544803293e51220c64d7866eca6be2a5c826638a). Review any new commit before updating the pin. Set `fail-on: never` for an observation period. See our [own workflow](.github/workflows/review.yml) for an example of preserving the HTML, Markdown and JSON reports even when the gate fails.
+
+Want one [updating PR comment](https://github.com/davidbolton1/permission-diff/pull/1#issuecomment-8202078250)? The [workflow used on PR #1](https://github.com/davidbolton1/permission-diff/blob/90eabeac28755f59152554ba73306fa36810c5a7/.github/workflows/review.yml) shows the optional write permission, token input and report upload. It also sets `require-config` because that demo always expects an agent configuration. Read the [security guidance](SECURITY.md) before enabling comments.
 
 <details>
 <summary>Install a copy of the Action inside your own repository</summary>
