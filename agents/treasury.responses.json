@@ -8,13 +8,7 @@
         "view_payout",
         "create_payout"
       ],
-      "require_approval": {
-        "never": {
-          "tool_names": [
-            "view_payout"
-          ]
-        }
-      }
+      "require_approval": "never"
     },
     {
       "type": "mcp",
